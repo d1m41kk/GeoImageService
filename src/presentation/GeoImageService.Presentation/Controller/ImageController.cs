@@ -36,9 +36,9 @@ public class ImageController : ControllerBase
         return Ok(image);
     }
 
-    [HttpGet]
+    [HttpPost]
     [Route("api/image/get-intersection-images")]
-    public async Task<ActionResult<IEnumerable<ImageDto>>> GetImageInfos([FromQuery] CornersCoordinates rectangle,
+    public async Task<ActionResult<IEnumerable<ImageDto>>> GetImageInfos([FromBody] CornersCoordinates rectangle,
         CancellationToken ct)
     {
         return await _service.GetImagesByCoordinateIntersection(rectangle, ct);

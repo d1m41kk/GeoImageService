@@ -1,4 +1,5 @@
 using GeoImageService.Application.Models.Images;
+using GeoImageService.Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace GeoImageService.Infrastructure.Contexts;
@@ -9,13 +10,13 @@ public class ApplicationContext : DbContext
     {
     }
     
-    public DbSet<Image> Images { get; set; }
+    public DbSet<ImageEntity> Images { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Image>(entity =>
+        modelBuilder.Entity<ImageEntity>(entity =>
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.FilePath).IsRequired();

@@ -22,6 +22,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GeoImageService.Presentatio
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GeoImageSerrvice.Abstractions", "src\application\GeoImageSerrvice.Abstractions\GeoImageSerrvice.Abstractions.csproj", "{1CABA529-A39E-4BCD-8F4F-B75C61B79C0D}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{7487A4DD-A52C-403C-AF81-665935D3E085}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GeoImageServiceTests", "GeoImageServiceTests\GeoImageServiceTests.csproj", "{77311CB6-8CAC-4961-BD00-B598C2CB5DA2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,6 +40,7 @@ Global
 		{364EE2E5-4318-4AE0-A80B-4BD9BE598AFB} = {AE66A9A3-DAAE-4FF0-BEBE-504CA4FBCD47}
 		{D0D85550-AB0D-4594-B8D6-DB93F3B4B00D} = {8592A3AA-F5A0-4903-83E5-9442546A3866}
 		{1CABA529-A39E-4BCD-8F4F-B75C61B79C0D} = {AE66A9A3-DAAE-4FF0-BEBE-504CA4FBCD47}
+		{77311CB6-8CAC-4961-BD00-B598C2CB5DA2} = {7487A4DD-A52C-403C-AF81-665935D3E085}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{FBFB5BA4-A536-4C36-86F1-1F529C351890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -58,5 +63,9 @@ Global
 		{1CABA529-A39E-4BCD-8F4F-B75C61B79C0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1CABA529-A39E-4BCD-8F4F-B75C61B79C0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1CABA529-A39E-4BCD-8F4F-B75C61B79C0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77311CB6-8CAC-4961-BD00-B598C2CB5DA2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77311CB6-8CAC-4961-BD00-B598C2CB5DA2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77311CB6-8CAC-4961-BD00-B598C2CB5DA2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77311CB6-8CAC-4961-BD00-B598C2CB5DA2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

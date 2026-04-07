@@ -24,3 +24,28 @@ cut:
     "end": 506958277.545978
   }
 }
+
+{
+  "cornersCoordinates": {
+    "topLeft": {
+      "latitude": 62.626148,
+      "longitude": 46.070248
+    },
+    "topRight": {
+      "latitude": 62.626148,
+      "longitude": 46.185818
+    },
+    "bottomRight": {
+      "latitude": 62.581872,
+      "longitude": 46.185818
+    },
+    "bottomLeft": {
+      "latitude": 62.581872,
+      "longitude": 46.070248
+    }
+  },
+  "timeStamps": {
+    "start": 426433364.508082,
+    "end": 426433418.034250
+  }
+}

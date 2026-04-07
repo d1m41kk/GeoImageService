@@ -18,7 +18,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\application\GeoImageSerrvice.Abstractions\GeoImageSerrvice.Abstractions.csproj" />
-      <ProjectReference Include="..\..\application\GeoImageService.Application.Models\GeoImageService.Application.Models.csproj" />
     </ItemGroup>
 
 </Project>

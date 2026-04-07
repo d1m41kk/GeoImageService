@@ -21,7 +21,9 @@ public class Image
         TimeStamps = timeStamps;
     }
 
-    public Image()
+    public Image(string geoTiffFilePath, CornersCoordinates cornersCoordinates)
     {
+        GeoTiffFilePath = geoTiffFilePath;
+        CornersCoordinates = cornersCoordinates;
     }
-};
+}
