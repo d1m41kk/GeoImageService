@@ -1,15 +1,13 @@
-using System.Globalization;
-using System.Xml;
+using GeoImageSerrvice.Abstractions.Helpers;
+using GeoImageSerrvice.Abstractions.Parsers;
 using GeoImageSerrvice.Abstractions.Repositories;
 using GeoImageService.Application.Helpers;
 using GeoImageService.Application.Mappers;
 using GeoImageService.Application.Models.DTO;
 using GeoImageService.Application.Models.Images;
 using GeoImageService.Application.Models.Options;
-using GeoImageService.Application.Parsers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using OSGeo.GDAL;
 
 namespace GeoImageService.Application.Images;
 
@@ -17,14 +15,16 @@ public class ImageService
 {
     private readonly IImageRepository _imageRepository;
     private readonly StorageOptions _storageOptions;
-    private readonly GdalHelper _gdalHelper;
+    private readonly IImageGeoreferencer _imageGeoreferencer;
+    private readonly IKmlParser _kmlParser;
 
     public ImageService(IImageRepository imageRepository, IOptions<StorageOptions> storageOptions,
-        GdalHelper gdalHelper)
+        IImageGeoreferencer imageGeoreferencer, IKmlParser kmlParser)
     {
         _imageRepository = imageRepository;
-        _gdalHelper = gdalHelper;
+        _imageGeoreferencer = imageGeoreferencer;
         _storageOptions = storageOptions.Value;
+        _kmlParser = kmlParser;
     }
 
     public async Task<ImageDto> CreateAsync(IFormFile photo, IFormFile kmlFile, string fileName,
@@ -34,31 +34,26 @@ public class ImageService
         TimeStamps? timeStamps;
         await using (var kmlStream = kmlFile.OpenReadStream())
         {
-            var xmlDocument = new XmlDocument();
-            xmlDocument.Load(kmlStream);
-            cornersCoordinates = KmlParser.TryParseCoordinates(xmlDocument);
-            timeStamps = KmlParser.TryParseTimeStamps(xmlDocument);
-        }
-
-        if (_storageOptions is { StoragePath: not null, GeoTiffPath: not null })
-        {
-            var fullPath = Path.Combine(_storageOptions.StoragePath, fileName + ".jpg");
-            var tiffPath = Path.Combine(_storageOptions.GeoTiffPath, fileName + ".tif");
-            await using var stream = new FileStream(fullPath, FileMode.Create);
-            await photo.CopyToAsync(stream, cancellationToken);
-            if (cornersCoordinates != null)
+            if (!_kmlParser.TryParse(kmlStream, out var kmlData) || kmlData == null)
             {
-                if (timeStamps != null)
-                {
-                    var image = ImageMapper.ToDto(await _imageRepository.CreateAsync(cornersCoordinates, fullPath,
-                        tiffPath, timeStamps, cancellationToken));
-                    await _gdalHelper.CreateGeoTiffFile(kmlFile, fileName, cancellationToken);
-                    return image;
-                }
+                throw new InvalidDataException("Invalid KML File");
             }
+
+            cornersCoordinates = kmlData.CornersCoordinates;
+            timeStamps = kmlData.TimeStamps;
         }
 
-        throw new Exception("Invalid data");
+        if (_storageOptions is not { StoragePath: not null, GeoTiffPath: not null })
+            throw new Exception("Invalid data");
+        var fullPath = Path.Combine(_storageOptions.StoragePath, fileName + ".jpg");
+        var tiffPath = Path.Combine(_storageOptions.GeoTiffPath, fileName + ".tif");
+        await using var stream = new FileStream(fullPath, FileMode.Create);
+        await photo.CopyToAsync(stream, cancellationToken);
+
+        var image = ImageMapper.ToDto(await _imageRepository.CreateAsync(cornersCoordinates, fullPath,
+            tiffPath, timeStamps, cancellationToken));
+        await _imageGeoreferencer.CreateGeoTiffFile(kmlFile, fileName, cancellationToken);
+        return image;
     }
 
     public async Task<IEnumerable<ImageDto>> GetAllAsync(CancellationToken cancellationToken)
@@ -73,10 +68,8 @@ public class ImageService
     {
         var allImages = await _imageRepository.GetAllAsync(cancellationToken);
         var dtos = allImages.Select(ImageMapper.ToDto).ToList();
-        var result = (from dto in dtos
-            let coord = dto.CornersCoordinates
-            where GdalHelper.DoesRectangleCrossesImage(cornersCoordinates, coord)
-            select dto).ToList();
+        var result = dtos.Where(dto =>
+            BoundingBoxExtensions.DoesRectangleCrossesImage(cornersCoordinates, dto.CornersCoordinates)).ToList();
         return result;
     }
 
@@ -86,44 +79,10 @@ public class ImageService
         var imagesByCoordinateIntersection =
             FilterByTimeStamps(await GetImagesByCoordinateIntersection(rectangle, cancellationToken), timeStamps);
 
-        if (!imagesByCoordinateIntersection.Any())
+        if (imagesByCoordinateIntersection.Count == 0)
             throw new Exception("There are no images for coordinates");
 
-        var inputDatasets = new Dataset[imagesByCoordinateIntersection.Count];
-        for (int i = 0; i < imagesByCoordinateIntersection.Count; i++)
-        {
-            var path = imagesByCoordinateIntersection[i].GeoTiffFilePath;
-            inputDatasets[i] = Gdal.Open(path, Access.GA_ReadOnly);
-            if (inputDatasets[i] == null)
-                throw new Exception($"Can't open file {path}");
-        }
-
-        var fileName = $"cut_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
-        if (_storageOptions.GeoTiffPath == null) throw new Exception("Invalid data");
-        var outputTiffPath = Path.Combine(_storageOptions.GeoTiffPath, fileName + ".tif");
-
-        var warpOptions = new GDALWarpAppOptions([
-            "-of", "GTiff",
-            "-t_srs", "EPSG:4326",
-            "-r", "bilinear",
-            "-te",
-            rectangle.TopLeft.Longitude.ToString(CultureInfo.InvariantCulture),
-            rectangle.TopRight.Latitude.ToString(CultureInfo.InvariantCulture),
-            rectangle.BottomRight.Longitude.ToString(CultureInfo.InvariantCulture),
-            rectangle.BottomLeft.Latitude.ToString(CultureInfo.InvariantCulture)
-        ]);
-
-        using var outputDataset = Gdal.Warp(outputTiffPath, inputDatasets, warpOptions, null, null);
-
-        foreach (var ds in inputDatasets)
-            ds.Dispose();
-
-        var cutImage = new Image
-        {
-            GeoTiffFilePath = outputTiffPath,
-            CornersCoordinates = rectangle
-        };
-
+        var cutImage = _imageGeoreferencer.Warp(imagesByCoordinateIntersection, rectangle);
         return ImageMapper.ToCutDto(cutImage);
     }
 

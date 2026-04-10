@@ -10,6 +10,4 @@ public class Coordinate
         Latitude = latitude;
         Longitude = longitude;
     }
-    
-    public Coordinate(){}
 }

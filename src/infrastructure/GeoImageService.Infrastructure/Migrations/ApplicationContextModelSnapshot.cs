@@ -21,7 +21,7 @@ namespace GeoImageService.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("GeoImageService.Application.Models.Images.Image", b =>
+            modelBuilder.Entity("GeoImageService.Infrastructure.Entities.ImageEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -32,12 +32,14 @@ namespace GeoImageService.Infrastructure.Migrations
 
                     b.Property<string>("FilePath")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
                         .HasColumnName("file_path");
 
                     b.Property<string>("GeoTiffFilePath")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
                         .HasColumnName("geo_tiff_file_path");
 
                     b.HasKey("Id")
@@ -46,25 +48,25 @@ namespace GeoImageService.Infrastructure.Migrations
                     b.ToTable("images", (string)null);
                 });
 
-            modelBuilder.Entity("GeoImageService.Application.Models.Images.Image", b =>
+            modelBuilder.Entity("GeoImageService.Infrastructure.Entities.ImageEntity", b =>
                 {
-                    b.OwnsOne("GeoImageService.Application.Models.Images.CornersCoordinates", "CornersCoordinates", b1 =>
+                    b.OwnsOne("GeoImageService.Infrastructure.Entities.CornersCoordinatesEntity", "CornersCoordinates", b1 =>
                         {
-                            b1.Property<long>("ImageId")
+                            b1.Property<long>("ImageEntityId")
                                 .HasColumnType("bigint")
                                 .HasColumnName("id");
 
-                            b1.HasKey("ImageId");
+                            b1.HasKey("ImageEntityId");
 
                             b1.ToTable("images");
 
                             b1.WithOwner()
-                                .HasForeignKey("ImageId")
+                                .HasForeignKey("ImageEntityId")
                                 .HasConstraintName("fk_images_images_id");
 
-                            b1.OwnsOne("GeoImageService.Application.Models.Images.Coordinate", "BottomLeft", b2 =>
+                            b1.OwnsOne("GeoImageService.Infrastructure.Entities.CoordinateEntity", "BottomLeft", b2 =>
                                 {
-                                    b2.Property<long>("CornersCoordinatesImageId")
+                                    b2.Property<long>("CornersCoordinatesEntityImageEntityId")
                                         .HasColumnType("bigint")
                                         .HasColumnName("id");
 
@@ -76,18 +78,18 @@ namespace GeoImageService.Infrastructure.Migrations
                                         .HasColumnType("double precision")
                                         .HasColumnName("corners_coordinates_bottom_left_longitude");
 
-                                    b2.HasKey("CornersCoordinatesImageId");
+                                    b2.HasKey("CornersCoordinatesEntityImageEntityId");
 
                                     b2.ToTable("images");
 
                                     b2.WithOwner()
-                                        .HasForeignKey("CornersCoordinatesImageId")
+                                        .HasForeignKey("CornersCoordinatesEntityImageEntityId")
                                         .HasConstraintName("fk_images_images_id");
                                 });
 
-                            b1.OwnsOne("GeoImageService.Application.Models.Images.Coordinate", "BottomRight", b2 =>
+                            b1.OwnsOne("GeoImageService.Infrastructure.Entities.CoordinateEntity", "BottomRight", b2 =>
                                 {
-                                    b2.Property<long>("CornersCoordinatesImageId")
+                                    b2.Property<long>("CornersCoordinatesEntityImageEntityId")
                                         .HasColumnType("bigint")
                                         .HasColumnName("id");
 
@@ -99,18 +101,18 @@ namespace GeoImageService.Infrastructure.Migrations
                                         .HasColumnType("double precision")
                                         .HasColumnName("corners_coordinates_bottom_right_longitude");
 
-                                    b2.HasKey("CornersCoordinatesImageId");
+                                    b2.HasKey("CornersCoordinatesEntityImageEntityId");
 
                                     b2.ToTable("images");
 
                                     b2.WithOwner()
-                                        .HasForeignKey("CornersCoordinatesImageId")
+                                        .HasForeignKey("CornersCoordinatesEntityImageEntityId")
                                         .HasConstraintName("fk_images_images_id");
                                 });
 
-                            b1.OwnsOne("GeoImageService.Application.Models.Images.Coordinate", "TopLeft", b2 =>
+                            b1.OwnsOne("GeoImageService.Infrastructure.Entities.CoordinateEntity", "TopLeft", b2 =>
                                 {
-                                    b2.Property<long>("CornersCoordinatesImageId")
+                                    b2.Property<long>("CornersCoordinatesEntityImageEntityId")
                                         .HasColumnType("bigint")
                                         .HasColumnName("id");
 
@@ -122,18 +124,18 @@ namespace GeoImageService.Infrastructure.Migrations
                                         .HasColumnType("double precision")
                                         .HasColumnName("corners_coordinates_top_left_longitude");
 
-                                    b2.HasKey("CornersCoordinatesImageId");
+                                    b2.HasKey("CornersCoordinatesEntityImageEntityId");
 
                                     b2.ToTable("images");
 
                                     b2.WithOwner()
-                                        .HasForeignKey("CornersCoordinatesImageId")
+                                        .HasForeignKey("CornersCoordinatesEntityImageEntityId")
                                         .HasConstraintName("fk_images_images_id");
                                 });
 
-                            b1.OwnsOne("GeoImageService.Application.Models.Images.Coordinate", "TopRight", b2 =>
+                            b1.OwnsOne("GeoImageService.Infrastructure.Entities.CoordinateEntity", "TopRight", b2 =>
                                 {
-                                    b2.Property<long>("CornersCoordinatesImageId")
+                                    b2.Property<long>("CornersCoordinatesEntityImageEntityId")
                                         .HasColumnType("bigint")
                                         .HasColumnName("id");
 
@@ -145,12 +147,12 @@ namespace GeoImageService.Infrastructure.Migrations
                                         .HasColumnType("double precision")
                                         .HasColumnName("corners_coordinates_top_right_longitude");
 
-                                    b2.HasKey("CornersCoordinatesImageId");
+                                    b2.HasKey("CornersCoordinatesEntityImageEntityId");
 
                                     b2.ToTable("images");
 
                                     b2.WithOwner()
-                                        .HasForeignKey("CornersCoordinatesImageId")
+                                        .HasForeignKey("CornersCoordinatesEntityImageEntityId")
                                         .HasConstraintName("fk_images_images_id");
                                 });
 
@@ -167,9 +169,9 @@ namespace GeoImageService.Infrastructure.Migrations
                                 .IsRequired();
                         });
 
-                    b.OwnsOne("GeoImageService.Application.Models.Images.TimeStamps", "TimeStamps", b1 =>
+                    b.OwnsOne("GeoImageService.Infrastructure.Entities.TimeStampsEntity", "TimeStamps", b1 =>
                         {
-                            b1.Property<long>("ImageId")
+                            b1.Property<long>("ImageEntityId")
                                 .HasColumnType("bigint")
                                 .HasColumnName("id");
 
@@ -181,12 +183,12 @@ namespace GeoImageService.Infrastructure.Migrations
                                 .HasColumnType("double precision")
                                 .HasColumnName("time_stamps_start");
 
-                            b1.HasKey("ImageId");
+                            b1.HasKey("ImageEntityId");
 
                             b1.ToTable("images");
 
                             b1.WithOwner()
-                                .HasForeignKey("ImageId")
+                                .HasForeignKey("ImageEntityId")
                                 .HasConstraintName("fk_images_images_id");
                         });
 

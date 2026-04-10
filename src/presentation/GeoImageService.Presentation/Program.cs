@@ -1,8 +1,10 @@
+using GeoImageSerrvice.Abstractions.Helpers;
+using GeoImageSerrvice.Abstractions.Parsers;
 using GeoImageSerrvice.Abstractions.Repositories;
 using GeoImageService.Application.Helpers;
 using GeoImageService.Application.Images;
-using GeoImageService.Application.Models.Images;
 using GeoImageService.Application.Models.Options;
+using GeoImageService.Application.Parsers;
 using GeoImageService.Infrastructure.Contexts;
 using GeoImageService.Infrastructure.Repositories;
 using GeoImageService.Presentation;
@@ -24,7 +26,8 @@ builder.Services.AddDbContext<ApplicationContext>((serviceProvider, options) =>
 });
 
 builder.Services.AddScoped<IImageRepository, ImageRepository>();
-builder.Services.AddScoped<GdalHelper>();
+builder.Services.AddScoped<IImageGeoreferencer, ImageGeoreferencer>();
+builder.Services.AddScoped<IKmlParser, KmlParser>();
 builder.Services.AddScoped<ImageService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

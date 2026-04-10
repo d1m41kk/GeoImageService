@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Xml;
+using GeoImageSerrvice.Abstractions.Parsers;
 using GeoImageService.Application.Models.Images;
 
 namespace GeoImageService.Application.Parsers;
 
-public static class KmlParser
+public class KmlParser : IKmlParser
 {
-    public static CornersCoordinates? TryParseCoordinates(XmlDocument xmlDocument)
+    public bool TryParse(XmlDocument xmlDocument, out KMLData? kmlData)
     {
         try
         {
@@ -23,33 +24,45 @@ public static class KmlParser
                     return new Coordinate(latitude, longitude);
                 }).ToList();
             var cornersCoordinates = new CornersCoordinates(points?[0], points?[1], points?[2], points?[3]);
-            return cornersCoordinates;
+
+            var node = xmlDocument.GetElementsByTagName("timestamps");
+            var timeStampNode = node[0];
+            var innerKmlText = timeStampNode?.InnerText.Trim();
+
+            var times = innerKmlText?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToList();
+
+            if (times?[0] == null)
+            {
+                kmlData = null;
+                return false;
+            }
+
+            var start = times[0];
+            var end = times.Count == 1 ? start : times[1];
+            var timeStamps = new TimeStamps(start, end);
+
+            kmlData = new KMLData(cornersCoordinates, timeStamps);
+            return true;
         }
         catch
         {
-            return null;
+            kmlData = null;
+            return false;
         }
     }
 
-    public static TimeStamps? TryParseTimeStamps(XmlDocument xmlDocument)
+    public bool TryParse(Stream kmlStream, out KMLData? kmlData)
     {
         try
         {
-            var node = xmlDocument.GetElementsByTagName("timestamps");
-            var timeStampNode = node[0];
-            var innerText = timeStampNode?.InnerText.Trim();
-
-            var timeStamps = innerText?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToList();
-            if (timeStamps != null)
-            {
-                var result = new TimeStamps(timeStamps[0], timeStamps[1]);
-                return result;
-            }
-            return null;
+            var kmlDocument = new XmlDocument();
+            kmlDocument.Load(kmlStream);
+            return TryParse(kmlDocument, out kmlData);
         }
         catch
         {
-            return null;
+            kmlData = null;
+            return false;
         }
     }
 }

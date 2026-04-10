@@ -10,4 +10,8 @@
       <ProjectReference Include="..\GeoImageService.Application.Models\GeoImageService.Application.Models.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="2.3.0" />
+    </ItemGroup>
+
 </Project>
